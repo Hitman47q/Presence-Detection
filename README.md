@@ -15,6 +15,8 @@ ESP32-S3 WiFi CSI presence sensor -> light (or any other device you want to auto
 # Instructions: 
  BOOT button:  short press = calibrate room (10 s to leave, 30 s scan)
                hold 3 s    = learn RF remote
+               
  LED: green = light on | red blink = needs calibration | orange blink = leave now |
       orange = scanning | green blinks = done | red blinks = calibration failed |
+      
  Serial (UART port) commands: c=calibrate l=learn s=sleep v=verbose t <v> b <v> d <sec>

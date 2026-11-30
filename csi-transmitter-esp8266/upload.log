@@ -1,0 +1,172 @@
+Processing esp8266 (platform: espressif8266; board: nodemcuv2; framework: arduino)
+--------------------------------------------------------------------------------
+Verbose mode can be enabled via `-v, --verbose` option
+CONFIGURATION: https://docs.platformio.org/page/boards/espressif8266/nodemcuv2.html
+PLATFORM: Espressif 8266 (4.2.1) > NodeMCU 1.0 (ESP-12E Module)
+HARDWARE: ESP8266 80MHz, 80KB RAM, 4MB Flash
+PACKAGES: 
+ - framework-arduinoespressif8266 @ 3.30102.0 (3.1.2) 
+ - tool-esptool @ 1.413.0 (4.13) 
+ - tool-esptoolpy @ 1.30000.201119 (3.0.0) 
+ - tool-mklittlefs @ 1.203.210628 (2.3) 
+ - tool-mkspiffs @ 1.200.0 (2.0) 
+ - toolchain-xtensa @ 2.100300.220621 (10.3.0)
+LDF: Library Dependency Finder -> https://bit.ly/configure-pio-ldf
+LDF Modes: Finder ~ chain, Compatibility ~ soft
+Found 37 compatible libraries
+Scanning dependencies...
+Dependency Graph
+|-- ESP8266WiFi @ 1.0
+Building in release mode
+Compiling .pio\build\esp8266\src\main.cpp.o
+Generating LD script .pio\build\esp8266\ld\local.eagle.app.v6.common.ld
+Compiling .pio\build\esp8266\libe8d\ESP8266WiFi\BearSSLHelpers.cpp.o
+Compiling .pio\build\esp8266\libe8d\ESP8266WiFi\CertStoreBearSSL.cpp.o
+Compiling .pio\build\esp8266\libe8d\ESP8266WiFi\ESP8266WiFi.cpp.o
+Compiling .pio\build\esp8266\libe8d\ESP8266WiFi\ESP8266WiFiAP.cpp.o
+Compiling .pio\build\esp8266\libe8d\ESP8266WiFi\ESP8266WiFiGeneric.cpp.o
+Compiling .pio\build\esp8266\libe8d\ESP8266WiFi\ESP8266WiFiGratuitous.cpp.o
+Compiling .pio\build\esp8266\libe8d\ESP8266WiFi\ESP8266WiFiMulti.cpp.o
+Compiling .pio\build\esp8266\libe8d\ESP8266WiFi\ESP8266WiFiSTA-WPS.cpp.o
+Compiling .pio\build\esp8266\libe8d\ESP8266WiFi\ESP8266WiFiSTA.cpp.o
+Compiling .pio\build\esp8266\libe8d\ESP8266WiFi\ESP8266WiFiScan.cpp.o
+Compiling .pio\build\esp8266\libe8d\ESP8266WiFi\WiFiClient.cpp.o
+Compiling .pio\build\esp8266\libe8d\ESP8266WiFi\WiFiClientSecureBearSSL.cpp.o
+Compiling .pio\build\esp8266\libe8d\ESP8266WiFi\WiFiServer.cpp.o
+Compiling .pio\build\esp8266\libe8d\ESP8266WiFi\WiFiServerSecureBearSSL.cpp.o
+Compiling .pio\build\esp8266\libe8d\ESP8266WiFi\WiFiUdp.cpp.o
+Compiling .pio\build\esp8266\libe8d\ESP8266WiFi\enable_wifi_at_boot_time.cpp.o
+Archiving .pio\build\esp8266\libFrameworkArduinoVariant.a
+Compiling .pio\build\esp8266\FrameworkArduino\Crypto.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\Esp-frag.cpp.o
+Indexing .pio\build\esp8266\libFrameworkArduinoVariant.a
+Compiling .pio\build\esp8266\FrameworkArduino\Esp-version.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\Esp.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\FS.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\FSnoop.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\FunctionalInterrupt.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\HardwareSerial.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\IPAddress.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\LwipDhcpServer-NonOS.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\LwipDhcpServer.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\LwipIntf.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\LwipIntfCB.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\MD5Builder.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\Print.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\Schedule.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\StackThunk.cpp.o
+Archiving .pio\build\esp8266\libe8d\libESP8266WiFi.a
+Compiling .pio\build\esp8266\FrameworkArduino\Stream.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\StreamSend.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\Tone.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\TypeConversion.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\Updater.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\WMath.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\WString.cpp.o
+Indexing .pio\build\esp8266\libe8d\libESP8266WiFi.a
+Compiling .pio\build\esp8266\FrameworkArduino\abi.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\aes_unwrap.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\base64.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\cbuf.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\cont.S.o
+Compiling .pio\build\esp8266\FrameworkArduino\cont_util.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\core_esp8266_app_entry_noextra4k.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\core_esp8266_eboot_command.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\core_esp8266_features.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\core_esp8266_flash_quirks.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\core_esp8266_flash_utils.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\core_esp8266_i2s.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\core_esp8266_main.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\core_esp8266_non32xfer.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\core_esp8266_noniso.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\core_esp8266_phy.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\core_esp8266_postmortem.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\core_esp8266_si2c.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\core_esp8266_sigma_delta.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\core_esp8266_spi_utils.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\core_esp8266_timer.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\core_esp8266_vm.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\core_esp8266_waveform_phase.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\core_esp8266_waveform_pwm.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\core_esp8266_wiring.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\core_esp8266_wiring_analog.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\core_esp8266_wiring_digital.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\core_esp8266_wiring_pulse.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\core_esp8266_wiring_pwm.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\core_esp8266_wiring_shift.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\crc32.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\debug.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\exc-c-wrapper-handler.S.o
+Compiling .pio\build\esp8266\FrameworkArduino\exc-sethandler.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\flash_hal.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\gdb_hooks.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\heap.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\hwdt_app_entry.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\libb64\cdecode.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\libb64\cencode.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\libc_replacements.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\mmu_iram.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\reboot_uart_dwnld.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\spiffs\spiffs_cache.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\spiffs\spiffs_check.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\spiffs\spiffs_gc.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\spiffs\spiffs_hydrogen.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\spiffs\spiffs_nucleus.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\spiffs_api.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\sqrt32.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\stdlib_noniso.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\time.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\uart.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\umm_malloc\umm_info.c.o
+Compiling .pio\build\esp8266\FrameworkArduino\umm_malloc\umm_integrity.c.o
+Compiling .pio\build\esp8266\FrameworkArduino\umm_malloc\umm_local.c.o
+Compiling .pio\build\esp8266\FrameworkArduino\umm_malloc\umm_malloc.cpp.o
+Compiling .pio\build\esp8266\FrameworkArduino\umm_malloc\umm_poison.c.o
+Compiling .pio\build\esp8266\FrameworkArduino\wpa2_eap_patch.cpp.o
+Archiving .pio\build\esp8266\libFrameworkArduino.a
+Indexing .pio\build\esp8266\libFrameworkArduino.a
+Linking .pio\build\esp8266\firmware.elf
+Retrieving maximum program size .pio\build\esp8266\firmware.elf
+Checking size .pio\build\esp8266\firmware.elf
+Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
+RAM:   [===       ]  34.5% (used 28300 bytes from 81920 bytes)
+Flash: [===       ]  25.9% (used 270431 bytes from 1044464 bytes)
+Building .pio\build\esp8266\firmware.bin
+Creating BIN file ".pio\build\esp8266\firmware.bin" using "C:\Users\gamer\.platformio\packages\framework-arduinoespressif8266\bootloaders\eboot\eboot.elf" and ".pio\build\esp8266\firmware.elf"
+Configuring upload protocol...
+AVAILABLE: espota, esptool
+CURRENT: upload_protocol = esptool
+Looking for upload port...
+Using manually specified: COM6
+Uploading .pio\build\esp8266\firmware.bin
+esptool.py v3.0
+Serial port COM6
+Connecting....
+Chip is ESP8266EX
+Features: WiFi
+Crystal is 26MHz
+MAC: 68:c6:3a:fd:57:70
+Uploading stub...
+Running stub...
+Stub running...
+Configuring flash size...
+Compressed 274576 bytes to 201830...
+Writing at 0x00000000... (7 %)
+Writing at 0x00004000... (15 %)
+Writing at 0x00008000... (23 %)
+Writing at 0x0000c000... (30 %)
+Writing at 0x00010000... (38 %)
+Writing at 0x00014000... (46 %)
+Writing at 0x00018000... (53 %)
+Writing at 0x0001c000... (61 %)
+Writing at 0x00020000... (69 %)
+Writing at 0x00024000... (76 %)
+Writing at 0x00028000... (84 %)
+Writing at 0x0002c000... (92 %)
+Writing at 0x00030000... (100 %)
+Wrote 274576 bytes (201830 compressed) at 0x00000000 in 17.9 seconds (effective 122.9 kbit/s)...
+Hash of data verified.
+
+Leaving...
+Hard resetting via RTS pin...
+========================= [SUCCESS] Took 30.10 seconds =========================

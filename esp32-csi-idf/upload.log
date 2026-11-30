@@ -1,0 +1,110 @@
+Processing esp32-s3 (platform: espressif32@6.11.0; board: esp32-s3-devkitc-1; framework: espidf)
+--------------------------------------------------------------------------------
+Verbose mode can be enabled via `-v, --verbose` option
+CONFIGURATION: https://docs.platformio.org/page/boards/espressif32/esp32-s3-devkitc-1.html
+PLATFORM: Espressif 32 (6.11.0) > Espressif ESP32-S3-DevKitC-1-N8 (8 MB QD, No PSRAM)
+HARDWARE: ESP32S3 240MHz, 320KB RAM, 8MB Flash
+DEBUG: Current (esp-builtin) On-board (esp-builtin) External (cmsis-dap, esp-bridge, esp-prog, iot-bus-jtag, jlink, minimodule, olimex-arm-usb-ocd, olimex-arm-usb-ocd-h, olimex-arm-usb-tiny-h, olimex-jtag-tiny, tumpa)
+PACKAGES: 
+ - framework-espidf @ 3.50401.0 (5.4.1) 
+ - tool-cmake @ 3.16.4 
+ - tool-esp-rom-elfs @ 0.0.1+20241011 
+ - tool-esptoolpy @ 1.40501.0 (4.5.1) 
+ - tool-idf @ 1.0.1 
+ - tool-mconf @ 1.4060000.20190628 (406.0.0) 
+ - tool-mkfatfs @ 2.0.1 
+ - tool-mklittlefs @ 1.203.210628 (2.3) 
+ - tool-mkspiffs @ 2.230.0 (2.30) 
+ - tool-ninja @ 1.9.0 
+ - tool-riscv32-esp-elf-gdb @ 11.2.0+20220823 
+ - tool-xtensa-esp-elf-gdb @ 11.2.0+20230208 
+ - toolchain-esp32ulp @ 1.23800.240113 (2.38.0) 
+ - toolchain-riscv32-esp @ 14.2.0+20241119 
+ - toolchain-xtensa-esp-elf @ 14.2.0+20241119
+Reading CMake configuration...
+LDF: Library Dependency Finder -> https://bit.ly/configure-pio-ldf
+LDF Modes: Finder ~ chain, Compatibility ~ soft
+Found 0 compatible libraries
+Scanning dependencies...
+No dependencies
+Building in release mode
+Compiling .pio\build\esp32-s3\src\main.c.o
+Linking .pio\build\esp32-s3\firmware.elf
+Retrieving maximum program size .pio\build\esp32-s3\firmware.elf
+Checking size .pio\build\esp32-s3\firmware.elf
+Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
+RAM:   [==        ]  16.5% (used 54204 bytes from 327680 bytes)
+Flash: [========  ]  75.3% (used 789076 bytes from 1048576 bytes)
+Building .pio\build\esp32-s3\firmware.bin
+esptool.py v4.5.1
+Creating esp32s3 image...
+Merged 2 ELF sections
+Successfully created esp32s3 image.
+Configuring upload protocol...
+AVAILABLE: cmsis-dap, esp-bridge, esp-builtin, esp-prog, espota, esptool, iot-bus-jtag, jlink, minimodule, olimex-arm-usb-ocd, olimex-arm-usb-ocd-h, olimex-arm-usb-tiny-h, olimex-jtag-tiny, tumpa
+CURRENT: upload_protocol = esptool
+Looking for upload port...
+Using manually specified: COM4
+Uploading .pio\build\esp32-s3\firmware.bin
+esptool.py v4.5.1
+Serial port COM4
+Connecting...
+Chip is ESP32-S3 (revision v0.2)
+Features: WiFi, BLE
+Crystal is 40MHz
+MAC: 14:c1:9f:39:30:44
+Uploading stub...
+Running stub...
+Stub running...
+Changing baud rate to 921600
+Changed.
+Configuring flash size...
+Flash will be erased from 0x00000000 to 0x00005fff...
+Flash will be erased from 0x00008000 to 0x00008fff...
+Flash will be erased from 0x00010000 to 0x000d0fff...
+Compressed 21024 bytes to 13377...
+Writing at 0x00000000... (100 %)
+Wrote 21024 bytes (13377 compressed) at 0x00000000 in 0.2 seconds (effective 709.7 kbit/s)...
+Hash of data verified.
+Compressed 3072 bytes to 103...
+Writing at 0x00008000... (100 %)
+Wrote 3072 bytes (103 compressed) at 0x00008000 in 0.0 seconds (effective 635.3 kbit/s)...
+Hash of data verified.
+Compressed 789472 bytes to 494567...
+Writing at 0x00010000... (3 %)
+Writing at 0x0001c046... (6 %)
+Writing at 0x00025a79... (9 %)
+Writing at 0x00031047... (12 %)
+Writing at 0x0003747d... (16 %)
+Writing at 0x0003d384... (19 %)
+Writing at 0x00042d9e... (22 %)
+Writing at 0x00048987... (25 %)
+Writing at 0x0004e627... (29 %)
+Writing at 0x000542bd... (32 %)
+Writing at 0x0005a2f6... (35 %)
+Writing at 0x0005fe6f... (38 %)
+Writing at 0x00065bb6... (41 %)
+Writing at 0x0006bcf8... (45 %)
+Writing at 0x00071a60... (48 %)
+Writing at 0x00076d76... (51 %)
+Writing at 0x0007bc63... (54 %)
+Writing at 0x00080fd7... (58 %)
+Writing at 0x000863b0... (61 %)
+Writing at 0x0008b631... (64 %)
+Writing at 0x00090784... (67 %)
+Writing at 0x00095f9a... (70 %)
+Writing at 0x0009c203... (74 %)
+Writing at 0x000a6303... (77 %)
+Writing at 0x000aba36... (80 %)
+Writing at 0x000b1b11... (83 %)
+Writing at 0x000b7b5b... (87 %)
+Writing at 0x000bdd8f... (90 %)
+Writing at 0x000c3d8d... (93 %)
+Writing at 0x000ca490... (96 %)
+Writing at 0x000cf53e... (100 %)
+Wrote 789472 bytes (494567 compressed) at 0x00010000 in 5.1 seconds (effective 1245.6 kbit/s)...
+Hash of data verified.
+
+Leaving...
+Hard resetting via RTS pin...
+========================= [SUCCESS] Took 29.53 seconds =========================

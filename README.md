@@ -5,6 +5,8 @@ ESP32-S3 WiFi CSI presence sensor -> light (or any other device you want to auto
  the ESP8266 "CSI-Sensor" transmitter sits on the other side of the room. This S3
  joins its hotspot and pings it 50x/s; every reply gives a CSI reading (how the WiFi
  signal crossed the room). People change that signal.
+
+ the csi-transmitter-esp8266 is for the esp32 that's gonna give us the wifi that we're gonna use (you can connect it to you're home router, but it wont be as precise as this setup), and the esp32-csi-idf for the main esp32-s3 board  
  
  Two detectors:
    * Motion   - fast fluctuation of the subcarrier amplitudes (walking, moving).
@@ -19,4 +21,4 @@ ESP32-S3 WiFi CSI presence sensor -> light (or any other device you want to auto
  LED: green = light on | red blink = needs calibration | orange blink = leave now |
       orange = scanning | green blinks = done | red blinks = calibration failed |
       
- Serial (UART port) commands: c=calibrate l=learn s=sleep v=verbose t \<v\> b \<v\> d \<sec\>
+ Serial (UART port) commands: c=calibrate l=learn s=sleep v=verbose t \<v\> b \<v\> d \<sec\> 

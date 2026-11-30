@@ -19,4 +19,4 @@ ESP32-S3 WiFi CSI presence sensor -> light (or any other device you want to auto
  LED: green = light on | red blink = needs calibration | orange blink = leave now |
       orange = scanning | green blinks = done | red blinks = calibration failed |
       
- Serial (UART port) commands: c=calibrate l=learn s=sleep v=verbose t \<v\> b \<v\> d \<sec/>
+ Serial (UART port) commands: c=calibrate l=learn s=sleep v=verbose t \<v\> b \<v\> d \<sec\>

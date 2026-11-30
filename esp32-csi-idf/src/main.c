@@ -1,23 +1,3 @@
-// ESP32-S3 WiFi CSI presence sensor -> light, with 433 MHz RF remote sleep mode.
-//
-// Setup: the ESP8266 "CSI-Sensor" transmitter sits on the other side of the room. This S3
-// joins its hotspot and pings it 50x/s; every reply gives a CSI reading (how the WiFi
-// signal crossed the room). People change that signal.
-//
-// Two detectors:
-//   * Motion   - fast fluctuation of the subcarrier amplitudes (walking, moving).
-//   * Breathing - a slow regular 0.15-0.5 Hz wave (9-30 breaths/min) in the last 20 s,
-//                 found with a small DFT. Keeps the light on for someone sitting still.
-// Smart timer: light goes off 100 s after the last sign of a person; if the room has
-// been busy (movement in 4 of the last 10 minutes) it waits 5 min instead.
-//
-// BOOT button:  short press = calibrate room (10 s to leave, 30 s scan)
-//               hold 3 s    = learn RF remote
-// LED: green = light on | red blink = needs calibration | orange blink = leave now |
-//      orange = scanning | green blinks = done | red blinks = calibration failed |
-//
-// Serial (UART port) commands: c=calibrate l=learn s=sleep v=verbose t <v> b <v> d <sec>
-
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
@@ -40,29 +20,26 @@
 #include "lwip/ip_addr.h"
 #include "secrets.h"
 
-// ---------- pins ----------
-#define RGB_R_GPIO   15   // external bi-colour (red/green) status LED, each outer leg via 220 ohm
+#define RGB_R_GPIO   15
 #define RGB_G_GPIO   16
-#define RGB_B_GPIO   17   // unused with a bi-colour LED
-#define RGB_COMMON_ANODE 1 // 0 = middle leg to GND, 1 = middle leg to 3V3
-#define RELAY_GPIO   5    // the "light": external LED now (220 ohm), relay module later
-#define RELAY_ACTIVE_LOW 1 // LED = 0. Most relay modules switch on LOW -> set 1 then
-#define RF_GPIO      4    // IR receiver S pin (or 433 MHz receiver DATA)
+#define RGB_B_GPIO   17
+#define RGB_COMMON_ANODE 1
+#define RELAY_GPIO   5
+#define RELAY_ACTIVE_LOW 1
+#define RF_GPIO      4
 #define BOOT_GPIO    0
-#define BTN_GPIO     6    // external push button (to GND) on the outside of the box = same as BOOT
+#define BTN_GPIO     6
 
-// ---------- tuning ----------
-#define WIN            25         // motion window (~0.5 s of CSI)
+#define WIN            25
 #define MAX_SC         128
-#define LEAVE_MS       10000      // time to leave the room
-#define CALIB_MS       50000      // empty-room scan (long enough for a clean breathing baseline)
-#define SHORT_DELAY_MS 100000     // off 100 s after last presence
-#define BUSY_DELAY_MS  300000     // 5 min once the room has been busy
-#define BR_HZ          5          // breathing sample rate
-#define BR_N           100        // 20 s window
-#define BR_SC          16         // subcarriers used for breathing
+#define LEAVE_MS       10000
+#define CALIB_MS       50000       
+#define SHORT_DELAY_MS 100000      
+#define BUSY_DELAY_MS  300000      
+#define BR_HZ          5           
+#define BR_N           100         
+#define BR_SC          16           
 
-// ---------- CSI state ----------
 static uint8_t  ap_mac[6];
 static uint16_t lock_len;
 static float    hist[WIN][MAX_SC];
@@ -73,7 +50,6 @@ static float    br_acc[BR_SC]; static int br_acc_n;
 static float    br_buf[BR_SC][BR_N]; static int br_idx, br_fill;
 static portMUX_TYPE mux = portMUX_INITIALIZER_UNLOCKED;
 
-// ---------- control state ----------
 enum { ST_NEED_CAL, ST_LEAVE, ST_CAL, ST_RUN } state;
 static int64_t state_t, last_presence_ms, last_rf_ms;
 static float   thr_motion, thr_breath, breath_metric;
@@ -85,9 +61,6 @@ static nvs_handle_t nvs;
 
 static int64_t now_ms(void) { return esp_timer_get_time() / 1000; }
 
-// ---------- external status LED: plain on/off, no PWM ----------
-// (PWM switching noise on the 3V3 line blinds the IR receiver, so colours are steady
-//  levels only: red, green, or both = orange.)
 static const int led_pins[3] = {RGB_R_GPIO, RGB_G_GPIO, RGB_B_GPIO};
 static void led_init(void) {
   for (int i = 0; i < 3; i++) {
@@ -114,45 +87,43 @@ static void set_light(bool on) {
 #endif
   printf(">>> LIGHT %s\n", on ? "ON" : "OFF");
 }
-static void led_update(void) {               // LED shows light state or setup status
+static void led_update(void) {               
   bool blink = (now_ms() / 300) % 2;
   switch (state) {
-    case ST_NEED_CAL: led_rgb(blink ? 60 : 0, blink ? 0 : 60, 0); break;     // red/green alternating
-    case ST_LEAVE:    led_rgb(blink ? 50 : 0, blink ? 18 : 0, 0); break;     // orange blink
-    case ST_CAL:      led_rgb(40, 15, 0); break;                             // solid orange
-    case ST_RUN:      led_rgb(0, 0, 0); break;      // the light itself is on its own LED/relay
+    case ST_NEED_CAL: led_rgb(blink ? 60 : 0, blink ? 0 : 60, 0); break;
+    case ST_LEAVE:    led_rgb(blink ? 50 : 0, blink ? 18 : 0, 0); break;
+    case ST_CAL:      led_rgb(40, 15, 0); break;                        
+    case ST_RUN:      led_rgb(0, 0, 0); break;      
   }
 }
 
-// ---------- 433 MHz decoder (EV1527 / PT2262 style remotes) ----------
 static QueueHandle_t rf_q;
 #define RF_MAXT 80
 static volatile uint32_t rf_t[RF_MAXT];
 static volatile int rf_n;
 static volatile int64_t rf_last;
-// IR remotes (NEC protocol, most TV / LED-strip remotes) via a 38 kHz IR receiver
-// (KY-022 / VS1838B). Leader 9 ms + 4.5 ms, then 32 bits: 560 us mark + 560/1690 us space.
+
 static volatile uint32_t rf_edges;
 static volatile int ir_bits = -1;
 static volatile uint32_t ir_code, ir_prev;
 static inline void IRAM_ATTR ir_edge(uint32_t d) {
-  if (d > 8000 && d < 10500) { ir_prev = 1; ir_bits = -2; return; }        // leader mark
+  if (d > 8000 && d < 10500) { ir_prev = 1; ir_bits = -2; return; }        
   if (ir_bits == -2) {
-    if (d > 3800 && d < 5200) { ir_bits = 0; ir_code = 0; ir_prev = 0; } // start of data
-    else ir_bits = -1;                                                   // 2.25 ms = repeat
+    if (d > 3800 && d < 5200) { ir_bits = 0; ir_code = 0; ir_prev = 0; } 
+    else ir_bits = -1;                                                   
     return;
   }
   if (ir_bits < 0) return;
   ir_prev ^= 1;
-  if (ir_prev == 1) {                                                    // this was a mark
+  if (ir_prev == 1) {                                                    
     if (d < 300 || d > 900) ir_bits = -1;
     return;
   }
-  if (d > 300 && d < 900) ir_code <<= 1;                                 // space = bit 0
-  else if (d > 1300 && d < 2000) ir_code = (ir_code << 1) | 1;           // space = bit 1
+  if (d > 300 && d < 900) ir_code <<= 1;                                 
+  else if (d > 1300 && d < 2000) ir_code = (ir_code << 1) | 1;           
   else { ir_bits = -1; return; }
   if (++ir_bits == 32) {
-    uint32_t c = ir_code | 0x80000000u;   // mark as IR (different code space from 433 MHz)
+    uint32_t c = ir_code | 0x80000000u;   
     BaseType_t w = pdFALSE; xQueueSendFromISR(rf_q, &c, &w); if (w) portYIELD_FROM_ISR();
     ir_bits = -1;
   }
@@ -164,7 +135,7 @@ static void IRAM_ATTR rf_isr(void *arg) {
   rf_last = t;
   rf_edges++;
   ir_edge(d);
-  if (d > 4000 && d < 20000) {                // sync gap ends a code
+  if (d > 4000 && d < 20000) {                
     int n = rf_n & ~1;
     if (n >= 24) {
       uint32_t sum = 0; for (int i = 0; i < n; i++) sum += rf_t[i];
@@ -194,7 +165,6 @@ static void io_init(void) {
 #endif
 }
 
-// ---------- CSI processing (WiFi task) ----------
 static void csi_cb(void *ctx, wifi_csi_info_t *info) {
   if (memcmp(info->mac, ap_mac, 6) != 0) return;
   if (!lock_len) lock_len = info->len;
@@ -206,7 +176,7 @@ static void csi_cb(void *ctx, wifi_csi_info_t *info) {
   for (int i = 0; i < pairs; i++) { float im = b[2 * i], re = b[2 * i + 1]; amp[i] = sqrtf(re * re + im * im); m += amp[i]; }
   m /= pairs; if (m < 1) return;
   for (int i = 0; i < pairs; i++) hist[hist_idx][i] = amp[i] / m;
-  // breathing accumulators (averaged down to 5 Hz in the main loop)
+  
   int step = (pairs - 12) / BR_SC;
   portENTER_CRITICAL(&mux);
   for (int k = 0; k < BR_SC; k++) br_acc[k] += hist[hist_idx][6 + k * step];
@@ -226,7 +196,6 @@ static void csi_cb(void *ctx, wifi_csi_info_t *info) {
   if (used) { portENTER_CRITICAL(&mux); last_score = total / used * 1000.0f; portEXIT_CRITICAL(&mux); }
 }
 
-// Every 200 ms: push one averaged sample per subcarrier into the 20 s breathing buffer.
 static void breath_sample(void) {
   float s[BR_SC]; int n;
   portENTER_CRITICAL(&mux);
@@ -237,8 +206,7 @@ static void breath_sample(void) {
   br_idx = (br_idx + 1) % BR_N;
   if (br_fill < BR_N) br_fill++;
 }
-// Breathing metric: how much one 0.15-0.5 Hz frequency stands out from the rest
-// of the spectrum (0.1-2.5 Hz). ~1-3 for noise, clearly higher with a regular breath.
+
 static float breath_compute(void) {
   if (br_fill < BR_N) return 0;
   float best[BR_SC];
@@ -246,24 +214,23 @@ static float breath_compute(void) {
     float x[BR_N], mu = 0;
     for (int i = 0; i < BR_N; i++) { x[i] = br_buf[k][(br_idx + i) % BR_N]; mu += x[i]; }
     mu /= BR_N;
-    float slope = (x[BR_N - 1] - x[0]) / (BR_N - 1);          // remove drift
+    float slope = (x[BR_N - 1] - x[0]) / (BR_N - 1);
     for (int i = 0; i < BR_N; i++) x[i] -= mu + slope * (i - (BR_N - 1) / 2.0f);
     float band_peak = 0, all = 0; int cnt = 0;
-    for (int f = 2; f <= 50; f++) {                            // bin f = f/20 Hz
+    for (int f = 2; f <= 50; f++) {                 
       float re = 0, im = 0;
       for (int i = 0; i < BR_N; i++) { float a = 2 * M_PI * f * i / BR_N; re += x[i] * cosf(a); im -= x[i] * sinf(a); }
       float p = re * re + im * im;
       all += p; cnt++;
-      if (f >= 3 && f <= 10 && p > band_peak) band_peak = p;   // 0.15-0.5 Hz
+      if (f >= 3 && f <= 10 && p > band_peak) band_peak = p;   
     }
     best[k] = all > 0 ? band_peak / (all / cnt) : 0;
   }
-  // average of the 4 most responsive subcarriers
+
   for (int i = 0; i < 4; i++) for (int j = i + 1; j < BR_SC; j++) if (best[j] > best[i]) { float t = best[i]; best[i] = best[j]; best[j] = t; }
   return (best[0] + best[1] + best[2] + best[3]) / 4;
 }
 
-// ---------- WiFi: join the transmitter, ping it 50x/s ----------
 static volatile bool got_ip;
 static esp_ip4_addr_t gw_ip;
 static void wifi_evt(void *arg, esp_event_base_t base, int32_t id, void *data) {
@@ -293,7 +260,7 @@ static void wifi_start(void) {
   int64_t t0 = now_ms();
   while (!got_ip) {
     vTaskDelay(pdMS_TO_TICKS(100));
-    led_rgb(((now_ms() / 500) % 2) ? 0 : 40, 0, 0);            // red blink = no transmitter
+    led_rgb(((now_ms() / 500) % 2) ? 0 : 40, 0, 0);            
     if (now_ms() - t0 > 15000) { printf("  still searching - is the transmitter powered?\n"); t0 = now_ms(); }
   }
   led_rgb(0, 0, 0);
@@ -316,7 +283,6 @@ static void wifi_start(void) {
   if (esp_ping_new_session(&pc, &cb, &h) == ESP_OK) esp_ping_start(h);
 }
 
-// ---------- calibration ----------
 static void begin_setup(void) {
   state = ST_LEAVE; state_t = now_ms(); set_light(false);
   printf("CALIBRATION: leave the room now (10 s)...\n");
@@ -344,8 +310,8 @@ static void calib_step(float score, int64_t t) {
       state = (thr_motion > 0) ? ST_RUN : ST_NEED_CAL;
       return;
     }
-    thr_motion = fmax(mm + 2.5 * ms + mm * 0.05, mm * 1.6);   // margin: empty room drifts ~30%
-    thr_breath = fmax(bm + 3 * bs, bm * 1.4);                 // test: empty ~4.6, sitting ~8
+    thr_motion = fmax(mm + 2.5 * ms + mm * 0.05, mm * 1.6);   
+    thr_breath = fmax(bm + 3 * bs, bm * 1.4);                 
     save_cal();
     printf("CALIBRATION OK: motion threshold=%.1f breathing threshold=%.2f (saved)\n", thr_motion, thr_breath);
     flash(0, 80, 0, 3);
@@ -353,7 +319,6 @@ static void calib_step(float score, int64_t t) {
   }
 }
 
-// ---------- inputs ----------
 static void set_sleep(bool on) {
   sleep_mode = on;
   printf(">>> SLEEP MODE %s\n", on ? "ON (detection paused)" : "OFF (detection active)");
@@ -378,7 +343,7 @@ static void handle_button_rf(void) {
            code == rf_code ? " (sleep button)" : "");
     if (code == rf_code) {
       if (now_ms() - last_rf_ms > 1500) set_sleep(!sleep_mode);
-      last_rf_ms = now_ms();                                    // remotes repeat while held
+      last_rf_ms = now_ms();                                    
     }
   }
 }
@@ -397,7 +362,6 @@ static void handle_serial(void) {
   }
 }
 
-// Room is "busy" when movement happened in at least 4 of the last 10 minutes.
 static bool room_busy(int64_t t) {
   int slot = (t / 60000) % 10;
   if (slot != act_slot) { act_slot = slot; act_min[slot] = false; }
@@ -415,12 +379,12 @@ void app_main(void) {
   uint32_t v;
   if (nvs_get_u32(nvs, "rf", &v) == ESP_OK) rf_code = v;
   if (nvs_get_u32(nvs, "bthr", &v) == ESP_OK) thr_breath = v / 100.0f;
-  if (thr_breath > 0 && nvs_get_u32(nvs, "thr", &v) == ESP_OK) thr_motion = v / 100.0f;   // only trust new-format cal
+  if (thr_breath > 0 && nvs_get_u32(nvs, "thr", &v) == ESP_OK) thr_motion = v / 100.0f;
 
   printf("\n=== CSI presence sensor ===\n");
   led_init(); led_rgb(0, 0, 0);
   io_init();
-  // Power-up self-test: status LED red, green, orange; then the light LED.
+
   printf("LED test: RED (GPIO %d)\n", RGB_R_GPIO);   led_rgb(80, 0, 0);  vTaskDelay(pdMS_TO_TICKS(1500));
   printf("LED test: GREEN (GPIO %d)\n", RGB_G_GPIO); led_rgb(0, 80, 0);  vTaskDelay(pdMS_TO_TICKS(1500));
   printf("LED test: ORANGE (both)\n");               led_rgb(50, 18, 0); vTaskDelay(pdMS_TO_TICKS(1500));
@@ -444,8 +408,8 @@ void app_main(void) {
 
     if (t - last_br >= 1000 / BR_HZ) { last_br = t; breath_sample(); }
     if (t - last_brc >= 2000) {
-      last_brc = t; { float raw = breath_compute(); if (raw > 0) breath_metric = breath_metric > 0 ? breath_metric * 0.85f + raw * 0.15f : raw; }   // smoothed over ~15 s
-      // breathing stats only from windows fully inside the empty-room scan
+      last_brc = t; { float raw = breath_compute(); if (raw > 0) breath_metric = breath_metric > 0 ? breath_metric * 0.85f + raw * 0.15f : raw; }   
+      
       if (state == ST_CAL && t - state_t > BR_N * 1000 / BR_HZ + 10000 && breath_metric > 0) {
         b_sum += breath_metric; b_sq += breath_metric * breath_metric; b_n++;
       }
@@ -457,7 +421,7 @@ void app_main(void) {
       bool breathing = thr_breath > 0 && breath_metric > thr_breath && score < thr_motion * 1.5;
       bool busy = room_busy(t);
       if (moving) { last_presence_ms = t; act_min[act_slot] = true; set_light(true); }
-      else if (breathing && light_on) last_presence_ms = t;    // still person keeps it on
+      else if (breathing && light_on) last_presence_ms = t;    
       uint32_t delay = busy ? BUSY_DELAY_MS : SHORT_DELAY_MS;
       if (light_on && t - last_presence_ms > delay) set_light(false);
     }
